@@ -14,7 +14,11 @@ import {
   Loader2, 
   AlertCircle,
   Hash,
-  Smile
+  Smile,
+  Paperclip,
+  PhoneCall,
+  Heart,
+  X
 } from "lucide-react";
 
 interface Message {
@@ -22,6 +26,7 @@ interface Message {
   sender: "user" | "advisor";
   content: string;
   timestamp: string;
+  imageContent?: string;
 }
 
 export function AITutorChat() {
@@ -36,6 +41,7 @@ export function AITutorChat() {
   const [inputText, setInputText] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorText, setErrorText] = useState("");
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
 
@@ -61,8 +67,10 @@ export function AITutorChat() {
       id: `user-${Date.now()}`,
       sender: "user",
       content: trimmed,
-      timestamp: new Date().toLocaleTimeString()
+      timestamp: new Date().toLocaleTimeString(),
+      imageContent: selectedImage || undefined
     };
+    setSelectedImage(null);
 
     const updatedMsgs = [...messages, userMsg];
     setMessages(updatedMsgs);
@@ -104,6 +112,20 @@ export function AITutorChat() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setSelectedImage(event.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleCallBoyfriend = () => {
+    alert("【系统呼叫专属学长】\n已收到 wyl 的求救信号！请立刻给男朋友发微信索要抱抱，他会马上来教你这道题！");
   };
 
   // Render markdown with custom simplified block formatting
@@ -185,14 +207,20 @@ export function AITutorChat() {
               <Bot className="w-4.5 h-4.5" />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-slate-800">数二高分AI学长 (在线伴学答疑)</h4>
-              <p className="text-[10px] text-emerald-600 flex items-center gap-1">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> 
-                高等数学 &amp; 线性代数 强化模型在线
+              <h4 className="text-xs font-bold text-slate-800">wyl专属AI学长 (24小时在线)</h4>
+              <p className="text-[10px] text-rose-500 flex items-center gap-1">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span> 
+                永远对 wyl 充满耐心的解题机器
               </p>
             </div>
           </div>
-          <span className="text-[10px] text-slate-400 font-mono">KaoyanMath2Assistant v1.2</span>
+          <button 
+            onClick={handleCallBoyfriend}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold rounded-lg transition-colors cursor-pointer"
+          >
+            <PhoneCall className="w-3 h-3" />
+            AI都不会？呼叫男朋友！
+          </button>
         </div>
 
         {/* Scrollable messages panel */}
@@ -219,7 +247,12 @@ export function AITutorChat() {
                       : "bg-indigo-50/30 border-slate-100 rounded-tl-none text-slate-800"
                   }`}>
                     {isUser ? (
-                      <p className="text-xs leading-relaxed font-sans">{msg.content}</p>
+                      <div className="space-y-2">
+                        {msg.imageContent && (
+                          <img src={msg.imageContent} alt="Uploaded" className="max-w-[200px] max-h-[200px] rounded-lg object-contain border border-blue-400" />
+                        )}
+                        <p className="text-xs leading-relaxed font-sans">{msg.content}</p>
+                      </div>
                     ) : (
                       renderMessageContent(msg.content)
                     )}
@@ -254,28 +287,42 @@ export function AITutorChat() {
         </div>
 
         {/* Input box toolbar */}
-        <div className="p-4 border-t border-slate-100 bg-white flex items-center gap-2 shrink-0">
-          <input
-            type="text"
-            id="input-ai-chat-query"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !loading) {
-                handleSendMessage(inputText);
-              }
-            }}
-            placeholder="问问学长：‘中值定理证明有哪两种经典辅助函数构造法？’"
-            className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition"
-          />
-          <button
-            id="btn-send-chat-message"
-            disabled={inputText.trim() === "" || loading}
-            onClick={() => handleSendMessage(inputText)}
-            className="p-2.5 bg-blue-600 hover:bg-slate-900 text-white rounded-xl transition duration-150 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed cursor-pointer"
-          >
-            <Send className="w-4.5 h-4.5" />
-          </button>
+        <div className="p-4 border-t border-slate-100 bg-white shrink-0 flex flex-col gap-2">
+          {selectedImage && (
+            <div className="relative inline-block w-16 h-16">
+              <img src={selectedImage} alt="Preview" className="w-full h-full object-cover rounded-lg border border-rose-200" />
+              <button onClick={() => setSelectedImage(null)} className="absolute -top-2 -right-2 bg-slate-800 text-white rounded-full p-0.5 cursor-pointer">
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          )}
+          <div className="flex items-center gap-2">
+            <label className="p-2.5 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl cursor-pointer transition">
+              <Paperclip className="w-4.5 h-4.5" />
+              <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+            </label>
+            <input
+              type="text"
+              id="input-ai-chat-query"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !loading && (inputText.trim() !== "" || selectedImage)) {
+                  handleSendMessage(inputText);
+                }
+              }}
+              placeholder="截图/拍照上传看不懂的题，或者直接问学长..."
+              className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-rose-500 focus:ring-1 focus:ring-rose-500 outline-none transition"
+            />
+            <button
+              id="btn-send-chat-message"
+              disabled={(inputText.trim() === "" && !selectedImage) || loading}
+              onClick={() => handleSendMessage(inputText)}
+              className="p-2.5 bg-rose-500 hover:bg-rose-600 text-white rounded-xl transition duration-150 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <Send className="w-4.5 h-4.5" />
+            </button>
+          </div>
         </div>
 
       </div>

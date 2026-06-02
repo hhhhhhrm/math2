@@ -26,7 +26,20 @@ import {
   Target
 } from "lucide-react";
 
+const ROMANTIC_QUOTES = [
+  "wyl宝贝今天也是满分的一天！",
+  "积分算不出没关系，还有我兜底！",
+  "就算行列式算到头秃，你在我心里也是最美的！",
+  "今天也要元气满满哦，做不完就罚我请你喝奶茶！",
+  "距离研究生又近了一步，wyl冲鸭！"
+];
+
 export default function App() {
+  const [randomQuote, setRandomQuote] = useState("");
+
+  useEffect(() => {
+    setRandomQuote(ROMANTIC_QUOTES[Math.floor(Math.random() * ROMANTIC_QUOTES.length)]);
+  }, []);
   // Mobile menu indicator state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -174,14 +187,14 @@ export default function App() {
       {/* Mobile Branding Header */}
       <header className="md:hidden bg-white border-b border-slate-200 sticky top-0 z-50 px-4 py-3 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center font-bold text-white text-base">
-            ∑
+          <div className="w-8 h-8 bg-rose-500 rounded-lg flex items-center justify-center font-bold text-white text-base">
+            ❤
           </div>
           <div>
             <h1 className="text-xs font-bold tracking-tight text-slate-800 font-display">
-              数二考研规划助手
+              wyl的专属考研助手
             </h1>
-            <p className="text-[9px] text-slate-400">极简大纲匹配 · 每日科学训练</p>
+            <p className="text-[9px] text-slate-400">男朋友倾心打造 · 陪你上岸</p>
           </div>
         </div>
 
@@ -239,12 +252,12 @@ export default function App() {
         <div className="space-y-8">
           {/* Brand Logo & Name */}
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center shadow-xs">
-              <span className="text-white font-bold text-[15px] font-sans">∑</span>
+            <div className="w-8 h-8 bg-rose-500 rounded-lg flex items-center justify-center shadow-xs">
+              <span className="text-white font-bold text-[15px] font-sans">❤</span>
             </div>
             <div>
-              <span className="text-[15px] font-bold tracking-tight text-slate-800">极简数二规划</span>
-              <p className="text-[9px] text-slate-400 font-mono tracking-wider uppercase mt-0.2">DX COACH V2026</p>
+              <span className="text-[15px] font-bold tracking-tight text-slate-800">wyl专属考研助手</span>
+              <p className="text-[9px] text-slate-400 font-mono tracking-wider uppercase mt-0.2">LOVE WYL V2026</p>
             </div>
           </div>
           
@@ -266,11 +279,11 @@ export default function App() {
                   onClick={() => setActiveTab(tab.id as any)}
                   className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-medium text-xs transition duration-150 cursor-pointer ${
                     isActive 
-                      ? "bg-blue-50/60 text-blue-700 font-semibold border-none" 
+                      ? "bg-rose-50/60 text-rose-600 font-semibold border-none" 
                       : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
-                  <IconComp className={`w-4 h-4 transition ${isActive ? "text-blue-600" : "text-slate-400"}`} />
+                  <IconComp className={`w-4 h-4 transition ${isActive ? "text-rose-500" : "text-slate-400"}`} />
                   <span>{tab.label}</span>
                   {tab.id === "wrong" && savedWrongQuestions.length > 0 && (
                     <span className="ml-auto bg-red-100 text-red-700 font-bold text-[9px] px-1.5 py-0.2 rounded-full font-mono">
@@ -292,7 +305,7 @@ export default function App() {
             {/* Minimalist Progress bar */}
             <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2.5 overflow-hidden">
               <div 
-                className="bg-blue-500 h-full transition-all duration-300"
+                className="bg-rose-400 h-full transition-all duration-300"
                 style={{ width: `${activePlan ? "45%" : "15%"}` }}
               ></div>
             </div>
@@ -300,7 +313,7 @@ export default function App() {
             {/* Mini details list */}
             <div className="flex items-center justify-between text-[10px] text-slate-400 mt-2 font-mono">
               <span>倒计时: 154天</span>
-              <span>得分: +{(stats.correctCount * 15) || 0} XP</span>
+              <span>奖励: 🌸{(stats.correctCount * 15) || 0} 朵红花</span>
             </div>
           </div>
         </div>
@@ -313,14 +326,11 @@ export default function App() {
         <header className="h-20 bg-white border-b border-slate-200 hidden md:flex items-center justify-between px-8 shrink-0">
           <div>
             <h1 className="text-sm font-bold text-slate-800 font-display flex items-center gap-2">
-              欢迎回来，备考同学
+              欢迎回来，最最可爱的 wyl
               <span className="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded font-mono font-medium">数学二 (Kaoyan Math II)</span>
             </h1>
-            <p className="text-[11px] text-slate-400 mt-0.5">
-              {activePlan 
-                ? `根据当前的【${activePlan.levelName}】，今日已智能准备了 ${activePlan.dailyTaskCount} 道经典核心大纲提炼题。`
-                : "复习黄金期！请先前往 测评规划 制定日刷配额，开启您的专属科学备考通道。"
-              }
+            <p className="text-[11px] text-rose-400 mt-0.5 font-medium">
+              💌 {randomQuote}
             </p>
           </div>
 
@@ -344,12 +354,12 @@ export default function App() {
 
             <div className="flex items-center gap-3">
               <div className="text-right">
-                <p className="text-[9px] text-slate-400 uppercase tracking-wider font-semibold">当前得分</p>
-                <p className="text-[11px] font-bold text-blue-600 font-mono mt-0.2">+{(stats.correctCount * 15) || 0} XP</p>
+                <p className="text-[9px] text-slate-400 uppercase tracking-wider font-semibold">专属小红花</p>
+                <p className="text-[11px] font-bold text-rose-500 font-mono mt-0.2">🌸 {(stats.correctCount * 15) || 0} 朵</p>
               </div>
               <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
-                <div className="w-full h-full bg-gradient-to-tr from-blue-100 to-indigo-100 flex items-center justify-center font-bold text-[10px] text-indigo-600 font-mono">
-                  KY
+                <div className="w-full h-full bg-gradient-to-tr from-rose-100 to-pink-100 flex items-center justify-center font-bold text-[10px] text-rose-500 font-mono">
+                  wyl
                 </div>
               </div>
             </div>
@@ -365,7 +375,7 @@ export default function App() {
               <div id="welcome-assess-banner" className="bg-white rounded-2xl border border-slate-205 border-dashed p-6 text-center md:text-left md:flex items-center justify-between gap-5 shadow-2xs">
                 <div className="space-y-1">
                   <h3 className="font-bold text-slate-800 text-sm flex items-center justify-center md:justify-start gap-1.5">
-                    <Target className="w-4.5 h-4.5 text-blue-600" />
+                    <Target className="w-4.5 h-4.5 text-rose-500" />
                     如何快速获得大纲科学日刷数量规划？
                   </h3>
                   <p className="text-xs text-slate-500 max-w-2xl leading-relaxed font-sans">
@@ -374,7 +384,7 @@ export default function App() {
                 </div>
                 <button
                   onClick={() => setActiveTab("assess")}
-                  className="mt-4 md:mt-0 bg-blue-600 text-white font-bold text-xs px-4.5 py-2.5 rounded-xl hover:bg-slate-900 transition-colors shadow-2xs shrink-0 cursor-pointer"
+                  className="mt-4 md:mt-0 bg-rose-500 text-white font-bold text-xs px-4.5 py-2.5 rounded-xl hover:bg-rose-600 transition-colors shadow-2xs shrink-0 cursor-pointer"
                 >
                   去智能大纲诊断测评
                 </button>
@@ -426,9 +436,9 @@ export default function App() {
         </div>
 
         {/* Global Footer info bar block */}
-        <footer className="border-t border-slate-200 bg-white py-3.5 px-6 text-center md:text-left text-[10px] text-slate-400 flex flex-col md:flex-row justify-between gap-2 shrink-0 select-none">
-          <p>全国硕士研究生招生统一考试 · 数学二考大纲智能分析诊断训练营 · 专属 AI Tutors 学长</p>
-          <p>&copy; 2026 极简数二备考助手 · 日拱一卒，功不唐捐。</p>
+        <footer className="border-t border-slate-200 bg-rose-50 py-3.5 px-6 text-center md:text-left text-[10px] text-rose-400 flex flex-col md:flex-row justify-between gap-2 shrink-0 select-none">
+          <p>❤ 为全世界最可爱的 wyl 专属打造的考研数学神器</p>
+          <p>每天都在为你加油，做不出来大不了我养你啊！</p>
         </footer>
 
       </div>

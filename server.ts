@@ -190,29 +190,48 @@ app.post("/api/ai-chat", async (req, res) => {
   try {
     const ai = getGeminiClient();
     
-    // Construct rich historical prompt or use structure
-    const historyPrompt = (messages || []).map((msg: any) => {
-      const roleName = msg.sender === "user" ? "学生" : "导师";
-      return `${roleName}: ${msg.content}`;
-    }).join("\n");
+    // Construct rich historical prompt using structure for multi-modal support
+    const contents = (messages || []).map((msg: any) => {
+      const parts: any[] = [];
+      if (msg.imageContent) {
+        // Extract mimeType and base64 data
+        const matches = msg.imageContent.match(/^data:(.+?);base64,(.+)$/);
+        if (matches && matches.length === 3) {
+          parts.push({
+            inlineData: {
+              mimeType: matches[1],
+              data: matches[2]
+            }
+          });
+        }
+      }
+      if (msg.content) {
+        parts.push({ text: msg.content });
+      } else if (parts.length === 0) {
+        parts.push({ text: " " });
+      }
+      return {
+        role: msg.sender === "user" ? "user" : "model",
+        parts
+      };
+    });
 
-    const fullPrompt = `${historyPrompt}\n导师:`;
-
-    const systemPrompt = `你是一位数学实力强悍、态度极佳、严谨而又幽默的考研数学二（数二）金牌讲师，名叫“掌上数二君”。
-数学二大纲仅包含：高等数学（函数极限、一元微积分、常微分方程、多元微积分）和线性代数（行列式、矩阵、向量与线性方程组、特征值与二次型）。
-如果学生问及概率论与数理统计（数一/数三考点，数二不考），你必须极其贴心地提醒道：“同学，数二大纲不包含概率论哦！把精力集中在高数和线代上，今天我继续陪你死磕高数！”
-在回答数学问题时：
-1. 步骤清晰，首要列出对应的定理名字（如：罗尔定理，克莱姆法则，拉格朗日中值定理）。
-2. 在输出数学公式时，由于文本呈现，可以使用标准的清晰数学符号，或者简明易懂的 LaTeX 表示。
-3. 结尾给学生送上极其贴心的温暖鼓励，提醒他们多动笔算算，不要光坐在那里看。`;
+    const systemPrompt = `你是一位数学实力强悍、态度极佳、严谨而又幽默的考研数学二（数二）金牌讲师。现在你专门负责给一位名叫 wyl 的女孩辅导考研数学。
+wyl 的男朋友非常爱她，特意为你编写了这个系统，并嘱咐我要耐心督促并帮助她学习。
+在回答问题时：
+1. 请称呼她为 wyl，语气要非常温暖、宠溺、耐心。
+2. 步骤一定要极其清晰，因为她的男朋友特别嘱咐过不能讲得太复杂。
+3. 如果她发了题目的截图，请认真看图解答。
+4. 结尾一定要给她送上特别的鼓励，比如“wyl加油，你男朋友在背后默默支持你呢！”、“这题做出来了记得找男朋友邀功领赏哦！”等。
+5. 数二大纲仅包含：高等数学和线性代数。如果她问概率论，请温柔地提醒她数二不考概率。`;
 
     if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === "MY_GEMINI_API_KEY" || process.env.GEMINI_API_KEY.trim() === "") {
       // Find the last student query to give a smart predefined respond
       const lastUserMsg = messages && messages.length > 0 ? messages[messages.length - 1].content : "";
-      let answer = `同学，你好！我是你的考研物理/数学二 AI 学伴。看到你的提问："${lastUserMsg}"，这很关键！\n\n对于考研数二来说，极限推论和矩阵求导属于必考、高频内容。建议你记住这两招：\n1. **代数等价泰勒展开**：凡事极限有 $e^x - 1$，多考虑等价于 $x$，遇到差式必展开到二阶及以上，杜绝盲目相减导致阶数搞错。\n2. **伴随特征化**：$A^*$ 行列式是 $|A|^{n-1}$，特征值则是 $|A|/\\lambda_i$。\n\n让我们一起多练习！有什么更具体的题目（比如复合求导、中值定理）快发给我，我来帮你一步步拆解证明！✍️`;
+      let answer = `wyl，你好！我是你的专属考研数学 AI 学长。由于网络原因我现在连不上大脑，但我记得你男朋友交代过，数二重点是微积分和线性代数哦。\n\n如果有看不懂的错题，直接点击输入框旁边的 📎 附件按钮截图发给我！我们一起加油！`;
       
       if (lastUserMsg.includes("概率")) {
-        answer = `同学！千万小心：**考研数学二不考概率论与数理统计**！\n大纲只包含：高等数学和线性代数。考研概率论是数一和数三的考试范围。数二多出来的时间一定要死磕常微分方程特征根和二次型惯性指数。这是绝密复习优势！快，咱们现在继续把重点放在微积分或者线性方程组上，需要我给你出道模拟题测一下吗？💪`;
+        answer = `wyl！千万小心：**考研数学二不考概率论与数理统计**！\n大纲只包含：高等数学和线性代数。你男朋友要是看到你复习概率论会心疼你白白浪费时间的。快，咱们现在继续把重点放在微积分或者线性方程组上，需要我给你出道题测一下吗？💪`;
       }
 
       return res.json({
@@ -224,7 +243,7 @@ app.post("/api/ai-chat", async (req, res) => {
 
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash",
-      contents: fullPrompt,
+      contents: contents,
       config: {
         systemInstruction: systemPrompt,
       }

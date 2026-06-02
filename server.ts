@@ -260,6 +260,38 @@ wyl 的男朋友非常爱她，特意为你编写了这个系统，并嘱咐我�
   }
 });
 
+// 5. Notify Boyfriend via ServerChan
+app.post("/api/notify-boyfriend", async (req, res) => {
+  try {
+    const sendKey = process.env.SERVER_CHAN_SENDKEY;
+    if (!sendKey || sendKey.trim() === "") {
+      return res.status(400).json({ success: false, error: "未配置 Server酱 密钥" });
+    }
+
+    const title = "紧急呼叫！wyl遇到难题啦！";
+    const desp = "您的宝贝 wyl 刚刚在考研数学二复习系统中按下了【呼叫男朋友】按钮！\n\n**快去微信问问她遇到什么困难了吧！**\n\n(提示：这是系统自动发出的爱心求救电波)";
+    
+    // ServerChan API
+    const url = `https://sctapi.ftqq.com/${sendKey}.send`;
+    
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, desp })
+    });
+
+    const data = await response.json();
+    if (data.code === 0) {
+      res.json({ success: true });
+    } else {
+      res.status(500).json({ success: false, error: data.message || "推送失败" });
+    }
+  } catch (err: any) {
+    console.error("Notify error:", err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // Configure Vite middleware in dev or static public in prod
 async function startServer() {
   if (process.env.NODE_ENV !== "production") {

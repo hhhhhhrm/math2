@@ -42,6 +42,8 @@ export function AITutorChat() {
   const [loading, setLoading] = useState(false);
   const [errorText, setErrorText] = useState("");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [calling, setCalling] = useState(false);
+  const [callStatus, setCallStatus] = useState<string | null>(null);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
 
@@ -124,8 +126,30 @@ export function AITutorChat() {
     reader.readAsDataURL(file);
   };
 
-  const handleCallBoyfriend = () => {
-    alert("【系统呼叫专属学长】\n已收到 wyl 的求救信号！请立刻给男朋友发微信索要抱抱，他会马上来教你这道题！");
+  const handleCallBoyfriend = async () => {
+    if (calling) return;
+    setCalling(true);
+    setCallStatus("正在发送爱心电波...");
+    
+    try {
+      const res = await fetch("/api/notify-boyfriend", { method: "POST" });
+      const data = await res.json();
+      if (data.success) {
+        setCallStatus("已成功通知！(冷却60秒)");
+        setTimeout(() => {
+          setCalling(false);
+          setCallStatus(null);
+        }, 60000);
+      } else {
+        throw new Error(data.error);
+      }
+    } catch (err) {
+      setCallStatus("呼叫失败，请检查配置！");
+      setTimeout(() => {
+        setCalling(false);
+        setCallStatus(null);
+      }, 5000);
+    }
   };
 
   // Render markdown with custom simplified block formatting
@@ -216,10 +240,13 @@ export function AITutorChat() {
           </div>
           <button 
             onClick={handleCallBoyfriend}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold rounded-lg transition-colors cursor-pointer"
+            disabled={calling}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold rounded-lg transition-colors ${
+              calling ? "bg-slate-100 text-slate-400 cursor-not-allowed" : "bg-rose-100 hover:bg-rose-200 text-rose-700 cursor-pointer"
+            }`}
           >
-            <PhoneCall className="w-3 h-3" />
-            AI都不会？呼叫男朋友！
+            {calling ? <Loader2 className="w-3 h-3 animate-spin" /> : <PhoneCall className="w-3 h-3" />}
+            {callStatus || "AI都不会？呼叫男朋友！"}
           </button>
         </div>
 

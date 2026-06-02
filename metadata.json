@@ -1,0 +1,6 @@
+{
+  "name": "数二考研规划助手",
+  "description": "专为全国硕士研究生招生考试数学二打造的智能规划与刷题辅导工具。工具基于考生基础大纲能力（极限、微积分、微分方程、线性代数等）评估，自动定制匹配难度的每日刷题任务。配备AI考研数学伴学答疑、错题集、学习统计等功能。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
